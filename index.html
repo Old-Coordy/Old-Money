@@ -3,32 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#f6f3ec" />
+  <meta name="theme-color" content="#191a1f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>OLD MONEY — הבתים שלי</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link id="vaultFavicon" rel="icon" type="image/png" href="" />
+  <link id="vaultAppleIcon" rel="apple-touch-icon" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
   <script>
-    // מניפסט דינמי להתקנה מלאה כאפליקציה בנייד ובמחשב
-    const manifestObj = {
-      name: "OLD MONEY — הבתים שלי",
-      short_name: "OLD MONEY",
-      start_url: ".",
-      display: "standalone",
-      background_color: "#f6f3ec",
-      theme_color: "#b88a28",
-      icons: [{
-        src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect width='128' height='128' rx='28' fill='%231b1c20'/><text x='64' y='78' font-size='52' font-family='sans-serif' font-weight='bold' fill='%23e5b84b' text-anchor='middle'>OM</text></svg>",
-        sizes: "128x128",
-        type: "image/svg+xml"
-      }]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-    const link = document.createElement('link');
-    link.rel = 'manifest';
-    link.href = URL.createObjectURL(manifestBlob);
-    document.head.appendChild(link);
+    (function applyVaultSavingsIcon() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      if (!ctx) return;
+
+      ctx.fillStyle = "#191a1f";
+      ctx.beginPath();
+      ctx.roundRect(24, 24, 464, 464, 96);
+      ctx.fill();
+
+      ctx.strokeStyle = "#e5b84b";
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.roundRect(76, 76, 360, 360, 54);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(256, 256, 86, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e5b84b";
+      ctx.font = "900 92px Heebo, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("₪", 256, 262);
+
+      const pngUrl = c.toDataURL("image/png");
+      const fav = document.getElementById("vaultFavicon");
+      const apple = document.getElementById("vaultAppleIcon");
+      if (fav) fav.href = pngUrl;
+      if (apple) apple.href = pngUrl;
+    })();
   </script>
   <style>
     :root {
@@ -681,8 +699,8 @@
         <label>לאיזה בית להעביר?</label>
         <select id="walTargetHouse">
           <option value="savings">חיסכון (הכספת)</option>
-          <option value="personal">בזבוזים על עצמי (הטאוזנד סאני)</option>
-          <option value="noa">נועה (הארמון)</option>
+          <option value="personal">בזבוזים (הטאוזנד סאני)</option>
+          <option value="noa">חברה (הארמון)</option>
           <option value="maaser">מעשר (בית המקדש)</option>
         </select>
       </div>
@@ -720,8 +738,8 @@
       <div class="field">
         <label>מאיזה בית יורד הכסף?</label>
         <select id="expHouse">
-          <option value="personal">בזבוזים על עצמי (הטאוזנד סאני)</option>
-          <option value="noa">נועה (הארמון)</option>
+          <option value="personal">בזבוזים (הטאוזנד סאני)</option>
+          <option value="noa">חברה (הארמון)</option>
           <option value="savings">חיסכון (הכספת)</option>
           <option value="maaser">מעשר (בית המקדש)</option>
         </select>
@@ -921,7 +939,7 @@
         quickPayLabel: "משיכה / השקעה מהחיסכון"
       },
       personal: {
-        name: "בזבוזים על עצמי",
+        name: "בזבוזים",
         subtitle: "סיפון ה-Thousand Sunny",
         pct: 0.25,
         portalClass: "portal-personal",
@@ -930,13 +948,13 @@
         quickPayLabel: "הוצאה אישית / פינוק"
       },
       noa: {
-        name: "נועה",
-        subtitle: "ארמון הנסיכה",
+        name: "חברה",
+        subtitle: "הארמון",
         pct: 0.15,
         portalClass: "portal-noa",
         interiorBg: "linear-gradient(155deg, #fff9fc 0%, #fce7f3 100%)",
         accentColor: "#db2777",
-        quickPayLabel: "בילוי / מתנה לנועה"
+        quickPayLabel: "בילוי / מתנה"
       },
       maaser: {
         name: "מעשר",
@@ -1268,7 +1286,7 @@
       document.getElementById("walletDepositSliderBox").classList.toggle("hidden", !isWallet);
 
       document.getElementById("autoSplitBox").textContent =
-        `חיסכון (50%): ${fmt(amt * 0.5)} · בזבוזים (25%): ${fmt(amt * 0.25)} · נועה (15%): ${fmt(amt * 0.15)} · מעשר (10%): ${fmt(amt * 0.10)}`;
+        `חיסכון (50%): ${fmt(amt * 0.5)} · בזבוזים (25%): ${fmt(amt * 0.25)} · חברה (15%): ${fmt(amt * 0.15)} · מעשר (10%): ${fmt(amt * 0.10)}`;
     };
 
     window.saveAutoIncome = async () => {
@@ -1496,4 +1514,4 @@
     }
   </script>
 </body>
-</html> 
+</html>
