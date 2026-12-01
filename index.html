@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f6f3ec" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>OLD MONEY — הבתים שלי</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    // מניפסט דינמי להתקנה מלאה כאפליקציה בנייד ובמחשב
+    const manifestObj = {
+      name: "OLD MONEY — הבתים שלי",
+      short_name: "OLD MONEY",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#f6f3ec",
+      theme_color: "#b88a28",
+      icons: [{
+        src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect width='128' height='128' rx='28' fill='%231b1c20'/><text x='64' y='78' font-size='52' font-family='sans-serif' font-weight='bold' fill='%23e5b84b' text-anchor='middle'>OM</text></svg>",
+        sizes: "128x128",
+        type: "image/svg+xml"
+      }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(link);
+  </script>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --surface: #ffffff;
+      --surface-soft: #fbf9f4;
+      --text: #191a1f;
+      --muted: #666a75;
+      --line: #e5dfd2;
+      --gold: #b88924;
+      --gold-light: #f4e7c3;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --shadow: 0 12px 32px rgba(25, 26, 31, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Heebo', sans-serif;
+      background: radial-gradient(circle at top left, #fcfaf5 0%, var(--bg) 60%);
+      color: var(--text);
+      padding-bottom: 94px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Auth */
+    .auth-card {
+      max-width: 420px;
+      margin: 60px auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Top Dashboard Bar */
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .balances-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .bal-block .lbl {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .bal-block .val {
+      font-size: 1.95rem;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+    }
+
+    .wallet-pill {
+      background: linear-gradient(135deg, #f3faf5 0%, #e5f6eb 100%);
+      border: 1px solid #b6e3c6;
+      border-radius: 18px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .wallet-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(21, 128, 61, 0.14);
+    }
+
+    .wallet-pill .lbl { color: #166534; font-size: 0.78rem; font-weight: 700; }
+    .wallet-pill .val { color: #14532d; font-size: 1.35rem; font-weight: 800; }
+
+    button {
+      font-family: 'Heebo', sans-serif;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--text); color: #fff; }
+    .btn-income { background: var(--green); color: #fff; }
+    .btn-expense { background: var(--red); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #c9972b, #a67818); color: #fff; }
+    .btn-ghost { background: var(--surface-soft); color: var(--text); border: 1px solid var(--line); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 11px; }
+
+    /* Houses Scenic Grid (Non-Square Illustrated Cards) */
+    .houses-showcase {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    .house-portal {
+      position: relative;
+      border-radius: 32px 32px 22px 22px;
+      padding: 20px 18px 22px;
+      cursor: pointer;
+      overflow: hidden;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Hover Glow Aura per House */
+    .house-portal::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: radial-gradient(circle at 50% 35%, var(--aura-color, rgba(184,137,36,0.35)), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .house-portal:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: var(--portal-border, var(--gold));
+      box-shadow: 0 18px 40px var(--aura-shadow, rgba(184,137,36,0.22));
+    }
+
+    .house-portal:hover::before {
+      opacity: 1;
+    }
+
+    .portal-savings {
+      --aura-color: rgba(212, 165, 52, 0.42);
+      --aura-shadow: rgba(184, 137, 36, 0.28);
+      --portal-border: #d4a534;
+      background: linear-gradient(170deg, #fffdf7 0%, #f8eed3 100%);
+      border-radius: 26px 26px 38px 38px;
+    }
+
+    .portal-noa {
+      --aura-color: rgba(236, 72, 153, 0.32);
+      --aura-shadow: rgba(219, 39, 119, 0.22);
+      --portal-border: #f472b6;
+      background: linear-gradient(170deg, #fff9fc 0%, #fce7f3 100%);
+      border-radius: 50% 50% 24px 24px / 22% 22% 24px 24px;
+    }
+
+    .portal-maaser {
+      --aura-color: rgba(234, 179, 8, 0.38);
+      --aura-shadow: rgba(202, 138, 4, 0.25);
+      --portal-border: #eab308;
+      background: linear-gradient(170deg, #fffef8 0%, #fef3c7 100%);
+      border-radius: 18px 18px 28px 28px;
+    }
+
+    .portal-personal {
+      --aura-color: rgba(249, 115, 22, 0.34);
+      --aura-shadow: rgba(234, 88, 12, 0.24);
+      --portal-border: #fb923c;
+      background: linear-gradient(170deg, #fffaf5 0%, #ffedd5 100%);
+      border-radius: 28px 42px 28px 42px;
+    }
+
+    .portal-art {
+      position: relative;
+      z-index: 1;
+      width: 124px;
+      height: 112px;
+      margin: 4px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatGentle 4.2s ease-in-out infinite;
+    }
+
+    .portal-noa .portal-art { animation-delay: 0.6s; }
+    .portal-maaser .portal-art { animation-delay: 1.2s; }
+    .portal-personal .portal-art { animation-delay: 1.8s; }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vault-wheel {
+      transform-origin: 60px 60px;
+      animation: spinSlow 18s linear infinite;
+    }
+
+    .portal-content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+    }
+
+    .portal-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.75);
+      border: 1px solid rgba(0,0,0,0.08);
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .portal-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+
+    .portal-amount {
+      font-size: 1.65rem;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .portal-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+      opacity: 0.85;
+    }
+
+    /* Inside House Interior View */
+    .interior-card {
+      border-radius: 28px;
+      padding: 26px;
+      border: 1.5px solid var(--line);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .interior-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .interior-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 22px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0,0,0,0.07);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .interior-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .action-panel {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .action-panel h4 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+    }
+
+    /* Slide-to-Confirm Vault Track */
+    .slide-verify-box {
+      margin-top: 12px;
+      background: #f1efe9;
+      border: 1.5px solid #dcd6c8;
+      border-radius: 20px;
+      padding: 10px;
+      user-select: none;
+    }
+
+    .slide-track-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .vault-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .vault-green { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .vault-yellow { background: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+    .vault-blue { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+
+    .slide-track {
+      position: relative;
+      height: 52px;
+      border-radius: 15px;
+      background: linear-gradient(90deg, #e7e4dc 0%, #f8f7f3 100%);
+      border: 1px solid #d4cec0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      direction: ltr; /* אחידות גרירה משמאל לימין */
+    }
+
+    .slide-track-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      pointer-events: none;
+      z-index: 1;
+      direction: rtl;
+    }
+
+    .slide-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0px;
+      background: linear-gradient(90deg, rgba(21,128,61,0.22), rgba(234,179,8,0.32));
+      pointer-events: none;
+    }
+
+    .slide-thumb {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #16a34a;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: grab;
+      z-index: 2;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+      touch-action: none;
+    }
+
+    .slide-thumb:active { cursor: grabbing; }
+
+    /* Journal & Closet */
+    .tx-list { display: flex; flex-direction: column; gap: 10px; }
+    .tx-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tx-title { font-weight: 700; }
+    .tx-meta { font-size: 0.83rem; color: var(--muted); }
+    .tx-amount.pos { color: var(--green); font-weight: 800; font-size: 1.05rem; }
+    .tx-amount.neg { color: var(--red); font-weight: 800; font-size: 1.05rem; }
+    .tx-amount.neu { color: var(--gold); font-weight: 800; font-size: 1.05rem; }
+
+    .closet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 14px;
+    }
+
+    .note-card {
+      background: linear-gradient(160deg, #ffffff 0%, #fbf5e6 100%);
+      border: 1px solid #e6cf95;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 10px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+    }
+
+    .nav-btn.active { color: var(--text); font-weight: 800; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 19, 24, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      font-family: 'Heebo', sans-serif;
+      font-size: 0.95rem;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .hidden { display: none !important; }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+  <!-- מסך התחברות -->
+  <div id="authView" class="auth-card">
+    <h1 style="margin:0 0 6px;">OLD MONEY</h1>
+    <p style="margin:0 0 20px; color:var(--muted); font-size:0.94rem;">ניהול הבתים, הכספות והארון שלך בסנכרון מלא.</p>
+    <div class="field">
+      <label>אימייל</label>
+      <input type="email" id="authEmail" placeholder="you@example.com" />
+    </div>
+    <div class="field">
+      <label>סיסמה (לפחות 6 תווים)</label>
+      <input type="password" id="authPassword" placeholder="••••••••" />
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn-primary" style="flex:1" onclick="loginUser()">כניסה</button>
+      <button class="btn-ghost" style="flex:1" onclick="registerUser()">יצירת חשבון</button>
+    </div>
+    <div id="authError" style="color:var(--red); font-size:0.85rem; margin-top:10px;"></div>
+  </div>
+
+  <!-- האפליקציה הראשית -->
+  <div id="appView" class="app hidden">
+    <div class="topbar">
+      <div class="balances-strip">
+        <div class="bal-block">
+          <div class="lbl">סה״כ בכל הבתים</div>
+          <div id="totalBalance" class="val">₪0</div>
+        </div>
+        <div class="wallet-pill" onclick="openWalletModal()" title="לחץ לחלוקת כסף מהארנק הכללי לבתים">
+          <div class="lbl">👛 ארנק כללי (לא מחולק)</div>
+          <div id="walletBalance" class="val">₪0</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-income" onclick="openIncomeModal()">+ הכנסה</button>
+        <button class="btn-expense" onclick="openExpenseModal()">- הוצאה / חוב</button>
+        <button class="btn-ghost btn-sm" onclick="logoutUser()">יציאה</button>
+      </div>
+    </div>
+
+    <!-- טאב 1: הבתים -->
+    <section id="tab-houses">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h2 style="margin:0; font-size:1.25rem;">הבתים שלי</h2>
+        <span style="font-size:0.82rem; color:var(--muted);">לחץ על בית כדי להיכנס פנימה, לשלם או להעביר כספים</span>
+      </div>
+      <div id="housesGrid" class="houses-showcase"></div>
+    </section>
+
+    <!-- תצוגת פנים של בית נבחר -->
+    <section id="tab-house-interior" class="hidden">
+      <div id="interiorContainer"></div>
+    </section>
+
+    <!-- טאב 2: היומן -->
+    <section id="tab-journal" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin:16px 0 12px;">
+        <h2 style="margin:0; font-size:1.25rem;">יומן תנועות והתחייבויות</h2>
+        <div class="filter-row">
+          <button class="btn-ghost btn-sm" onclick="setFilter('all')">הכל</button>
+          <button class="btn-ghost btn-sm" onclick="setFilter('income')">הכנסות</button>
+          <button class="btn-ghost btn-sm" onclick="setFilter('expense')">הוצאות</button>
+          <button class="btn-ghost btn-sm" onclick="setFilter('transfer')">העברות</button>
+          <button class="btn-ghost btn-sm" onclick="setFilter('open_debts')">חובות פתוחים</button>
+        </div>
+      </div>
+      <div id="txList" class="tx-list"></div>
+    </section>
+
+    <!-- טאב 3: הארון -->
+    <section id="tab-closet" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin:16px 0 12px;">
+        <h2 style="margin:0; font-size:1.25rem;">הארון — דברים שבא לי לקנות</h2>
+        <button class="btn-gold btn-sm" onclick="openNoteModal()">+ פתק חדש לארון</button>
+      </div>
+      <div id="closetGrid" class="closet-grid"></div>
+    </section>
+  </div>
+
+  <!-- ניווט תחתון -->
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-btn active" id="nav-houses" onclick="switchTab('houses')">🏛️<span>הבתים</span></button>
+    <button class="nav-btn" id="nav-journal" onclick="switchTab('journal')">📒<span>היומן</span></button>
+    <button class="nav-btn" id="nav-closet" onclick="switchTab('closet')">✨<span>הארון</span></button>
+  </nav>
+
+  <!-- מודאל הכנסה (אוטומטי או לארנק כללי עם גרירה) -->
+  <div id="incomeModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-top:0;">הוספת הכנסה</h3>
+      <div class="field">
+        <label>סכום (₪)</label>
+        <input type="number" id="incAmount" min="0" step="0.01" oninput="updateIncomeModeUI()" placeholder="200" />
+      </div>
+      <div class="field">
+        <label>מקור ההכנסה / תיאור</label>
+        <input type="text" id="incDesc" placeholder="למשל: משמרת / מתנה / עבודה" />
+      </div>
+      <div class="field">
+        <label>לאן להכניס את הכסף?</label>
+        <select id="incMode" onchange="updateIncomeModeUI()">
+          <option value="auto">חלוקה אוטומטית לפי אחוזים (50% / 25% / 15% / 10%)</option>
+          <option value="wallet">להכניס לארנק הכללי (בלי אחוזים — אחלק ידנית אחר כך)</option>
+        </select>
+      </div>
+
+      <div id="autoSplitBox" style="background:var(--surface-soft); border:1px dashed var(--line); border-radius:14px; padding:12px; font-size:0.86rem; margin-bottom:14px;"></div>
+
+      <!-- אימות גרירת חץ להפקדה לארנק הכללי (רק לכספת הירוקה) -->
+      <div id="walletDepositSliderBox" class="hidden">
+        <div class="slide-verify-box">
+          <div class="slide-track-header">
+            <span style="color:var(--muted);">הזנה ישירה לארנק</span>
+            <span class="vault-badge vault-green">🟢 כספת ירוקה (ארנק כללי)</span>
+          </div>
+          <div class="slide-track" id="track-deposit">
+            <div class="slide-fill" id="fill-deposit"></div>
+            <div class="slide-track-label">גרור את החץ ימינה להפקדה לארנק ←</div>
+            <div class="slide-thumb" id="thumb-deposit">➔</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button id="btnSaveAutoIncome" class="btn-income" style="flex:1" onclick="saveAutoIncome()">חלק ושמור</button>
+        <button class="btn-ghost" onclick="closeModal('incomeModal')">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- מודאל ארנק כללי (חלוקה ידנית מהארנק לבתים) -->
+  <div id="walletModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-top:0;">👛 העברה מהארנק הכללי לבית</h3>
+      <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">יתרה זמינה בארנק: <strong id="modalWalletBal" style="color:var(--green);">₪0</strong></p>
+      <div class="field">
+        <label>סכום להעברה (₪)</label>
+        <input type="number" id="walAmount" min="0" step="0.01" placeholder="100" />
+      </div>
+      <div class="field">
+        <label>לאיזה בית להעביר?</label>
+        <select id="walTargetHouse">
+          <option value="savings">חיסכון (הכספת)</option>
+          <option value="personal">בזבוזים על עצמי (הטאוזנד סאני)</option>
+          <option value="noa">נועה (הארמון)</option>
+          <option value="maaser">מעשר (בית המקדש)</option>
+        </select>
+      </div>
+
+      <div class="slide-verify-box">
+        <div class="slide-track-header">
+          <span class="vault-badge vault-green">🟢 ארנק כללי</span>
+          <span class="vault-badge vault-yellow">🟡 כספת הבית</span>
+        </div>
+        <div class="slide-track" id="track-wallet-transfer">
+          <div class="slide-fill" id="fill-wallet-transfer"></div>
+          <div class="slide-track-label">גרור חץ מכספת ירוקה לצהובה לאישור ←</div>
+          <div class="slide-thumb" id="thumb-wallet-transfer">➔</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn-ghost" style="width:100%" onclick="closeModal('walletModal')">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- מודאל הוצאה מהירה -->
+  <div id="expenseModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-top:0;">רישום הוצאה / זרימת כסף</h3>
+      <div class="field">
+        <label>סכום (₪)</label>
+        <input type="number" id="expAmount" min="0" step="0.01" placeholder="50" />
+      </div>
+      <div class="field">
+        <label>על מה יצא / פירוט (למשל: שילמתי מעשר)</label>
+        <input type="text" id="expDesc" placeholder="למשל: תרומה / אוכל / מתנה" />
+      </div>
+      <div class="field">
+        <label>מאיזה בית יורד הכסף?</label>
+        <select id="expHouse">
+          <option value="personal">בזבוזים על עצמי (הטאוזנד סאני)</option>
+          <option value="noa">נועה (הארמון)</option>
+          <option value="savings">חיסכון (הכספת)</option>
+          <option value="maaser">מעשר (בית המקדש)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>אופן התשלום / זרימה</label>
+        <select id="expMethod" onchange="toggleFriendField()">
+          <option value="מזומן">מזומן</option>
+          <option value="אשראי">אשראי</option>
+          <option value="העברה / ביט">העברה / ביט</option>
+          <option value="חבר חייב לי">חבר חייב לי (הלוויתי לו / שילמתי עליו)</option>
+          <option value="אני חייב לחבר">אני חייב לחבר / הלוואה (צריך להחזיר)</option>
+        </select>
+      </div>
+      <div class="field hidden" id="friendNameField">
+        <label>שם החבר / גורם</label>
+        <input type="text" id="expFriend" placeholder="למשל: מתן / יונה / רעי" />
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-expense" style="flex:1" onclick="saveExpenseFromModal()">שמור והורד יתרה</button>
+        <button class="btn-ghost" onclick="closeModal('expenseModal')">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- מודאל פתק בארון -->
+  <div id="noteModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-top:0;">פתק חדש לארון</h3>
+      <div class="field">
+        <label>מה בא לי לקנות?</label>
+        <input type="text" id="noteTitle" placeholder="למשל: אוזניות / בושם / ציוד" />
+      </div>
+      <div class="field">
+        <label>מחיר משוער (₪)</label>
+        <input type="number" id="notePrice" min="0" step="1" placeholder="250" />
+      </div>
+      <div class="field">
+        <label>כמה דחוף?</label>
+        <select id="noteUrgency">
+          <option value="high">דחוף מאוד</option>
+          <option value="mid">בקרוב</option>
+          <option value="low">חלום / לא דחוף</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-gold" style="flex:1" onclick="saveNote()">הדבק בארון</button>
+        <button class="btn-ghost" onclick="closeModal('noteModal')">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, collection, addDoc,
+      onSnapshot, query, orderBy, updateDoc, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAsT_N3QEG1CuGKAysK4PDrAKYpqDMhaR0",
+      authDomain: "old-money-28740.firebaseapp.com",
+      projectId: "old-money-28740",
+      storageBucket: "old-money-28740.firebasestorage.app",
+      messagingSenderId: "302388319728",
+      appId: "1:302388319728:web:8528cebec6b653cd67b935"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // איורים מושקעים (SVG) לכל בית
+    const SVGS = {
+      savings: `
+        <svg viewBox="0 0 120 110" width="118" height="108">
+          <defs>
+            <linearGradient id="vaultGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#334155"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <linearGradient id="goldRim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <!-- גוף הכספת -->
+          <rect x="18" y="14" width="84" height="82" rx="16" fill="url(#vaultGrad)" stroke="url(#goldRim)" stroke-width="3.5"/>
+          <rect x="26" y="22" width="68" height="66" rx="10" fill="none" stroke="#eab308" stroke-opacity="0.35" stroke-width="1.5"/>
+          <!-- צירים -->
+          <rect x="14" y="28" width="6" height="14" rx="3" fill="#eab308"/>
+          <rect x="14" y="66" width="6" height="14" rx="3" fill="#eab308"/>
+          <!-- גלגל כספת מסתובב -->
+          <g class="vault-wheel">
+            <circle cx="60" cy="58" r="18" fill="none" stroke="url(#goldRim)" stroke-width="3.5"/>
+            <line x1="60" y1="36" x2="60" y2="80" stroke="#fde047" stroke-width="2.5"/>
+            <line x1="38" y1="58" x2="82" y2="58" stroke="#fde047" stroke-width="2.5"/>
+            <circle cx="60" cy="58" r="6" fill="#eab308"/>
+          </g>
+          <!-- גרף השקעות עולה בפינה -->
+          <polyline points="32,42 46,35 58,38 78,25" fill="none" stroke="#4ade80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="71,25 78,25 78,32" fill="none" stroke="#4ade80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+
+      noa: `
+        <svg viewBox="0 0 120 110" width="118" height="108">
+          <defs>
+            <linearGradient id="palaceGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fdf2f8"/>
+              <stop offset="100%" stop-color="#f9a8d4"/>
+            </linearGradient>
+            <linearGradient id="roofGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f472b6"/>
+              <stop offset="100%" stop-color="#be185d"/>
+            </linearGradient>
+          </defs>
+          <!-- צריחים צדדיים -->
+          <rect x="20" y="48" width="16" height="46" rx="3" fill="url(#palaceGrad)" stroke="#db2777" stroke-width="1.8"/>
+          <polygon points="18,48 28,28 38,48" fill="url(#roofGrad)"/>
+          <rect x="84" y="48" width="16" height="46" rx="3" fill="url(#palaceGrad)" stroke="#db2777" stroke-width="1.8"/>
+          <polygon points="82,48 92,28 102,48" fill="url(#roofGrad)"/>
+          <!-- מגדל מרכזי -->
+          <rect x="38" y="38" width="44" height="56" rx="4" fill="#fff1f2" stroke="#db2777" stroke-width="2"/>
+          <polygon points="35,38 60,12 85,38" fill="url(#roofGrad)"/>
+          <!-- דגל וכתר -->
+          <line x1="60" y1="12" x2="60" y2="4" stroke="#eab308" stroke-width="2.5"/>
+          <polygon points="60,4 71,7 60,10" fill="#eab308"/>
+          <!-- שער הארמון ולב -->
+          <path d="M51,94 L51,72 A9,9 0 0,1 69,72 L69,94 Z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.8"/>
+          <path d="M60,54 C57,50 51,52 54,57 L60,62 L66,57 C69,52 63,50 60,54 Z" fill="#ec4899"/>
+        </svg>`,
+
+      maaser: `
+        <svg viewBox="0 0 120 110" width="118" height="108">
+          <defs>
+            <linearGradient id="jerusalemStone" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fefce8"/>
+              <stop offset="100%" stop-color="#fde68a"/>
+            </linearGradient>
+            <linearGradient id="templeGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="100%" stop-color="#ca8a04"/>
+            </linearGradient>
+          </defs>
+          <!-- מדרגות -->
+          <rect x="14" y="88" width="92" height="7" rx="2" fill="#d97706"/>
+          <rect x="20" y="81" width="80" height="7" rx="2" fill="#eab308"/>
+          <!-- היכל בית המקדש -->
+          <rect x="24" y="32" width="72" height="49" rx="3" fill="url(#jerusalemStone)" stroke="#b45309" stroke-width="2"/>
+          <!-- כתר זהב עליון -->
+          <rect x="20" y="24" width="80" height="9" rx="3" fill="url(#templeGold)" stroke="#92400e" stroke-width="1.5"/>
+          <!-- עמודי יכין ובועז -->
+          <rect x="33" y="34" width="8" height="46" fill="url(#templeGold)" stroke="#92400e" stroke-width="1.2"/>
+          <rect x="79" y="34" width="8" height="46" fill="url(#templeGold)" stroke="#92400e" stroke-width="1.2"/>
+          <!-- פתח ההיכל -->
+          <rect x="49" y="45" width="22" height="35" rx="2" fill="#78350f"/>
+          <rect x="52" y="48" width="16" height="32" fill="#f59e0b" fill-opacity="0.35"/>
+          <!-- מנורה קטנה מעל הפתח -->
+          <circle cx="60" cy="38" r="3" fill="#eab308"/>
+        </svg>`,
+
+      personal: `
+        <svg viewBox="0 0 120 110" width="118" height="108">
+          <!-- גלים -->
+          <path d="M10,92 Q35,85 60,92 T110,92 L110,104 L10,104 Z" fill="#38bdf8" fill-opacity="0.35"/>
+          <!-- תורן ומפרש -->
+          <line x1="56" y1="14" x2="56" y2="66" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M32,22 Q56,16 80,22 Q74,44 80,54 Q56,48 32,54 Q38,44 32,22 Z" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+          <!-- סמל כובע קש על המפרש -->
+          <ellipse cx="56" cy="39" rx="11" ry="4" fill="#fde047" stroke="#b45309" stroke-width="1.2"/>
+          <path d="M49,38 A7,7 0 0,1 63,38 Z" fill="#fde047" stroke="#b45309" stroke-width="1.2"/>
+          <line x1="49" y1="37" x2="63" y2="37" stroke="#dc2626" stroke-width="2"/>
+          <!-- גוף הספינה Thousand Sunny -->
+          <path d="M24,64 L88,64 L80,86 L34,86 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+          <rect x="26" y="61" width="60" height="6" rx="3" fill="#facc15"/>
+          <!-- ראש האריה בחזית (Sunny Prow) -->
+          <circle cx="88" cy="69" r="14" fill="#f97316" stroke="#c2410c" stroke-width="2"/>
+          <circle cx="88" cy="69" r="9" fill="#fde047"/>
+          <circle cx="85" cy="67" r="1.5" fill="#1e293b"/>
+          <circle cx="91" cy="67" r="1.5" fill="#1e293b"/>
+          <polygon points="88,70 86,72 90,72" fill="#ea580c"/>
+        </svg>`
+    };
+
+    const HOUSES = {
+      savings: {
+        name: "חיסכון",
+        subtitle: "כספת הצמיחה וההשקעות",
+        pct: 0.50,
+        portalClass: "portal-savings",
+        interiorBg: "linear-gradient(155deg, #fffdf7 0%, #f7ebd0 100%)",
+        accentColor: "#b88924",
+        quickPayLabel: "משיכה / השקעה מהחיסכון"
+      },
+      personal: {
+        name: "בזבוזים על עצמי",
+        subtitle: "סיפון ה-Thousand Sunny",
+        pct: 0.25,
+        portalClass: "portal-personal",
+        interiorBg: "linear-gradient(155deg, #fffaf5 0%, #ffedd5 100%)",
+        accentColor: "#ea580c",
+        quickPayLabel: "הוצאה אישית / פינוק"
+      },
+      noa: {
+        name: "נועה",
+        subtitle: "ארמון הנסיכה",
+        pct: 0.15,
+        portalClass: "portal-noa",
+        interiorBg: "linear-gradient(155deg, #fff9fc 0%, #fce7f3 100%)",
+        accentColor: "#db2777",
+        quickPayLabel: "בילוי / מתנה לנועה"
+      },
+      maaser: {
+        name: "מעשר",
+        subtitle: "בית המקדש — קודש לצדקה",
+        pct: 0.10,
+        portalClass: "portal-maaser",
+        interiorBg: "linear-gradient(155deg, #fffef8 0%, #fef3c7 100%)",
+        accentColor: "#ca8a04",
+        quickPayLabel: "שילמתי מעשר / תרומה"
+      }
+    };
+
+    let currentUser = null;
+    let state = {
+      wallet: 0,
+      balances: { savings: 0, personal: 0, noa: 0, maaser: 0 }
+    };
+    let transactions = [];
+    let notes = [];
+    let currentFilter = "all";
+    let activeHouseKey = null;
+
+    // Auth
+    window.loginUser = async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        document.getElementById("authError").textContent = "שגיאה בכניסה: " + e.message;
+      }
+    };
+
+    window.registerUser = async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        document.getElementById("authError").textContent = "שגיאה ביצירת חשבון: " + e.message;
+      }
+    };
+
+    window.logoutUser = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      document.getElementById("authView").classList.toggle("hidden", !!user);
+      document.getElementById("appView").classList.toggle("hidden", !user);
+      document.getElementById("bottomNav").classList.toggle("hidden", !user);
+      if (!user) return;
+
+      const userRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        await setDoc(userRef, { wallet: 0, balances: state.balances });
+      }
+
+      onSnapshot(userRef, (d) => {
+        if (d.exists()) {
+          const data = d.data();
+          state.wallet = Number(data.wallet || 0);
+          state.balances = data.balances || { savings: 0, personal: 0, noa: 0, maaser: 0 };
+          renderAllBalances();
+          if (activeHouseKey) renderHouseInterior(activeHouseKey);
+        }
+      });
+
+      const txQ = query(collection(db, "users", user.uid, "transactions"), orderBy("createdAt", "desc"));
+      onSnapshot(txQ, (qs) => {
+        transactions = qs.docs.map(item => ({ id: item.id, ...item.data() }));
+        renderTransactions();
+      });
+
+      const notesQ = query(collection(db, "users", user.uid, "notes"), orderBy("createdAt", "desc"));
+      onSnapshot(notesQ, (qs) => {
+        notes = qs.docs.map(item => ({ id: item.id, ...item.data() }));
+        renderNotes();
+      });
+    });
+
+    function fmt(num) {
+      return "₪" + Number(num || 0).toLocaleString("he-IL", { maximumFractionDigits: 2 });
+    }
+
+    function renderAllBalances() {
+      const b = state.balances;
+      const housesTotal = (b.savings || 0) + (b.personal || 0) + (b.noa || 0) + (b.maaser || 0);
+      document.getElementById("totalBalance").textContent = fmt(housesTotal);
+      document.getElementById("walletBalance").textContent = fmt(state.wallet);
+      document.getElementById("modalWalletBal").textContent = fmt(state.wallet);
+
+      const grid = document.getElementById("housesGrid");
+      grid.innerHTML = Object.entries(HOUSES).map(([key, cfg]) => `
+        <div class="house-portal ${cfg.portalClass}" onclick="enterHouse('${key}')">
+          <div class="portal-art">${SVGS[key]}</div>
+          <div class="portal-content">
+            <span class="portal-tag">${Math.round(cfg.pct * 100)}% מהכנסה קבועה</span>
+            <div class="portal-title">${cfg.name}</div>
+            <div class="portal-amount" style="color:${cfg.accentColor};">${fmt(b[key] || 0)}</div>
+            <div class="portal-hint">${cfg.subtitle} · לחץ לכניסה</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.switchTab = (tab) => {
+      activeHouseKey = null;
+      ["houses", "house-interior", "journal", "closet"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      ["houses", "journal", "closet"].forEach(n => {
+        document.getElementById("nav-" + n).classList.toggle("active", n === tab);
+      });
+    };
+
+    window.enterHouse = (key) => {
+      activeHouseKey = key;
+      ["houses", "journal", "closet"].forEach(t => document.getElementById("tab-" + t).classList.add("hidden"));
+      document.getElementById("tab-house-interior").classList.remove("hidden");
+      renderHouseInterior(key);
+    };
+
+    function renderHouseInterior(key) {
+      const cfg = HOUSES[key];
+      const bal = state.balances[key] || 0;
+      const otherHousesOptions = Object.entries(HOUSES)
+        .filter(([k]) => k !== key)
+        .map(([k, v]) => `<option value="${k}">כספת ${v.name}</option>`)
+        .join("") + `<option value="__wallet__">החזרה לארנק הכללי (לחלוקה מחדש)</option>`;
+
+      const container = document.getElementById("interiorContainer");
+      container.innerHTML = `
+        <div class="interior-card" style="background:${cfg.interiorBg}; border-color:${cfg.accentColor};">
+          <div class="interior-header">
+            <button class="btn-ghost btn-sm" onclick="switchTab('houses')">→ חזרה לכל הבתים</button>
+            <span class="portal-tag" style="margin:0;">${cfg.subtitle}</span>
+          </div>
+
+          <div class="interior-hero">
+            <div style="width:120px; height:110px;">${SVGS[key]}</div>
+            <div>
+              <div style="font-size:0.9rem; color:var(--muted); font-weight:700;">יתרה נוכחית בתוך ${cfg.name}</div>
+              <div style="font-size:2.4rem; font-weight:900; color:${cfg.accentColor}; line-height:1.15;">${fmt(bal)}</div>
+            </div>
+          </div>
+
+          <div class="interior-actions">
+            <!-- פעולה 1: תשלום / הוצאה מתוך הבית -->
+            <div class="action-panel">
+              <h4>💸 ${cfg.quickPayLabel}</h4>
+              <div class="field">
+                <label>סכום ששולם / יצא (₪)</label>
+                <input type="number" id="inHouseSpendAmt" min="0" step="0.01" placeholder="50" />
+              </div>
+              <div class="field">
+                <label>תיאור הפעולה</label>
+                <input type="text" id="inHouseSpendDesc" placeholder="${key === 'maaser' ? 'שילמתי מעשר' : 'פירוט ההוצאה'}" />
+              </div>
+              <div class="field">
+                <label>אמצעי תשלום</label>
+                <select id="inHouseSpendMethod">
+                  <option value="מזומן">מזומן</option>
+                  <option value="אשראי">אשראי</option>
+                  <option value="העברה / ביט">העברה / ביט</option>
+                </select>
+              </div>
+              <button class="btn-expense" style="width:100%" onclick="spendFromHouse('${key}')">אשר תשלום והורד מהיתרה</button>
+            </div>
+
+            <!-- פעולה 2: העברה לבית אחר או לארנק הכללי עם אימות גרירת חץ -->
+            <div class="action-panel">
+              <h4>🔄 העברה לבית אחר / ארנק כללי</h4>
+              <div class="field">
+                <label>סכום להעברה (₪)</label>
+                <input type="number" id="inHouseTransferAmt" min="0" step="0.01" placeholder="100" />
+              </div>
+              <div class="field">
+                <label>יעד ההעברה</label>
+                <select id="inHouseTransferTarget">${otherHousesOptions}</select>
+              </div>
+
+              <div class="slide-verify-box">
+                <div class="slide-track-header">
+                  <span class="vault-badge vault-green">🟢 כספת ${cfg.name}</span>
+                  <span class="vault-badge vault-yellow">🟡 כספת יעד</span>
+                </div>
+                <div class="slide-track" id="track-house-transfer">
+                  <div class="slide-fill" id="fill-house-transfer"></div>
+                  <div class="slide-track-label">גרור חץ מכספת ירוקה לצהובה לאישור ←</div>
+                  <div class="slide-thumb" id="thumb-house-transfer">➔</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      initSlideToConfirm("track-house-transfer", "thumb-house-transfer", "fill-house-transfer", () => executeHouseTransfer(key));
+    }
+
+    // מנגנון גרירת חץ (עכבר + מגע בטלפון)
+    function initSlideToConfirm(trackId, thumbId, fillId, onConfirm) {
+      const track = document.getElementById(trackId);
+      const thumb = document.getElementById(thumbId);
+      const fill = document.getElementById(fillId);
+      if (!track || !thumb) return;
+
+      let dragging = false;
+      let startX = 0;
+
+      const getMax = () => track.clientWidth - thumb.clientWidth - 8;
+
+      const onStart = (clientX) => {
+        dragging = true;
+        startX = clientX - (parseFloat(thumb.style.left) || 4);
+      };
+
+      const onMove = (clientX) => {
+        if (!dragging) return;
+        const max = getMax();
+        let nextLeft = Math.max(4, Math.min(max + 4, clientX - startX));
+        thumb.style.left = nextLeft + "px";
+        fill.style.width = (nextLeft + 20) + "px";
+
+        if (nextLeft >= max * 0.92) {
+          dragging = false;
+          thumb.style.left = "4px";
+          fill.style.width = "0px";
+          onConfirm();
+        }
+      };
+
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        thumb.style.left = "4px";
+        fill.style.width = "0px";
+      };
+
+      thumb.onmousedown = (e) => onStart(e.clientX);
+      window.addEventListener("mousemove", (e) => onMove(e.clientX));
+      window.addEventListener("mouseup", onEnd);
+
+      thumb.ontouchstart = (e) => onStart(e.touches[0].clientX);
+      thumb.ontouchmove = (e) => onMove(e.touches[0].clientX);
+      thumb.ontouchend = onEnd;
+    }
+
+    // תשלום ישיר מתוך הבית
+    window.spendFromHouse = async (houseKey) => {
+      const amt = parseFloat(document.getElementById("inHouseSpendAmt").value);
+      const desc = document.getElementById("inHouseSpendDesc").value.trim() || HOUSES[houseKey].quickPayLabel;
+      const method = document.getElementById("inHouseSpendMethod").value;
+      if (!amt || amt <= 0) return alert("הזן סכום תקין");
+
+      const updated = {
+        ...state.balances,
+        [houseKey]: (state.balances[houseKey] || 0) - amt
+      };
+
+      await updateDoc(doc(db, "users", currentUser.uid), { balances: updated });
+      await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
+        type: "expense",
+        amount: amt,
+        desc,
+        house: houseKey,
+        houseName: HOUSES[houseKey].name,
+        method,
+        settled: true,
+        createdAt: Date.now()
+      });
+    };
+
+    // העברה מתוך בית לבית אחר או לארנק הכללי
+    async function executeHouseTransfer(sourceKey) {
+      const amt = parseFloat(document.getElementById("inHouseTransferAmt").value);
+      const target = document.getElementById("inHouseTransferTarget").value;
+      if (!amt || amt <= 0) return alert("הזן סכום להעברה לפני הגרירה");
+
+      const newBalances = {
+        ...state.balances,
+        [sourceKey]: (state.balances[sourceKey] || 0) - amt
+      };
+      let newWallet = state.wallet;
+      let targetLabel = "";
+
+      if (target === "__wallet__") {
+        newWallet += amt;
+        targetLabel = "הארנק הכללי";
+      } else {
+        newBalances[target] = (newBalances[target] || 0) + amt;
+        targetLabel = HOUSES[target].name;
+      }
+
+      await updateDoc(doc(db, "users", currentUser.uid), {
+        balances: newBalances,
+        wallet: newWallet
+      });
+
+      await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
+        type: "transfer",
+        amount: amt,
+        desc: `העברה מ${HOUSES[sourceKey].name} אל ${targetLabel}`,
+        houseName: `${HOUSES[sourceKey].name} ➔ ${targetLabel}`,
+        method: "אימות כספת",
+        settled: true,
+        createdAt: Date.now()
+      });
+    }
+
+    // הכנסות (אוטומטית או לארנק כללי)
+    window.openIncomeModal = () => {
+      document.getElementById("incAmount").value = "";
+      document.getElementById("incDesc").value = "";
+      document.getElementById("incMode").value = "auto";
+      updateIncomeModeUI();
+      document.getElementById("incomeModal").classList.add("open");
+      initSlideToConfirm("track-deposit", "thumb-deposit", "fill-deposit", saveWalletDeposit);
+    };
+
+    window.updateIncomeModeUI = () => {
+      const amt = parseFloat(document.getElementById("incAmount").value) || 0;
+      const mode = document.getElementById("incMode").value;
+      const isWallet = mode === "wallet";
+
+      document.getElementById("autoSplitBox").classList.toggle("hidden", isWallet);
+      document.getElementById("btnSaveAutoIncome").classList.toggle("hidden", isWallet);
+      document.getElementById("walletDepositSliderBox").classList.toggle("hidden", !isWallet);
+
+      document.getElementById("autoSplitBox").textContent =
+        `חיסכון (50%): ${fmt(amt * 0.5)} · בזבוזים (25%): ${fmt(amt * 0.25)} · נועה (15%): ${fmt(amt * 0.15)} · מעשר (10%): ${fmt(amt * 0.10)}`;
+    };
+
+    window.saveAutoIncome = async () => {
+      const amt = parseFloat(document.getElementById("incAmount").value);
+      const desc = document.getElementById("incDesc").value.trim() || "הכנסה (חלוקה אוטומטית)";
+      if (!amt || amt <= 0) return;
+
+      const updated = {
+        savings: (state.balances.savings || 0) + amt * 0.5,
+        personal: (state.balances.personal || 0) + amt * 0.25,
+        noa: (state.balances.noa || 0) + amt * 0.15,
+        maaser: (state.balances.maaser || 0) + amt * 0.10
+      };
+
+      await updateDoc(doc(db, "users", currentUser.uid), { balances: updated });
+      await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
+        type: "income",
+        amount: amt,
+        desc,
+        houseName: "חלוקה אוטומטית לכל הבתים",
+        settled: true,
+        createdAt: Date.now()
+      });
+      closeModal("incomeModal");
+    };
+
+    async function saveWalletDeposit() {
+      const amt = parseFloat(document.getElementById("incAmount").value);
+      const desc = document.getElementById("incDesc").value.trim() || "הכנסה לארנק הכללי";
+      if (!amt || amt <= 0) return alert("הזן סכום לפני גרירת החץ");
+
+      await updateDoc(doc(db, "users", currentUser.uid), {
+        wallet: state.wallet + amt
+      });
+      await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
+        type: "income",
+        amount: amt,
+        desc,
+        houseName: "הופקד לארנק הכללי (ללא אחוזים)",
+        method: "כספת ירוקה",
+        settled: true,
+        createdAt: Date.now()
+      });
+      closeModal("incomeModal");
+    }
+
+    // חלוקה מהארנק הכללי לבתים
+    window.openWalletModal = () => {
+      document.getElementById("walAmount").value = "";
+      document.getElementById("modalWalletBal").textContent = fmt(state.wallet);
+      document.getElementById("walletModal").classList.add("open");
+      initSlideToConfirm("track-wallet-transfer", "thumb-wallet-transfer", "fill-wallet-transfer", executeWalletToHouse);
+    };
+
+    async function executeWalletToHouse() {
+      const amt = parseFloat(document.getElementById("walAmount").value);
+      const target = document.getElementById("walTargetHouse").value;
+      if (!amt || amt <= 0) return alert("הזן סכום להעברה");
+      if (amt > state.wallet) return alert("אין מספיק יתרה בארנק הכללי");
+
+      const updatedBalances = {
+        ...state.balances,
+        [target]: (state.balances[target] || 0) + amt
+      };
+
+      await updateDoc(doc(db, "users", currentUser.uid), {
+        wallet: state.wallet - amt,
+        balances: updatedBalances
+      });
+
+      await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
+        type: "transfer",
+        amount: amt,
+        desc: `חלוקה מהארנק הכללי אל ${HOUSES[target].name}`,
+        houseName: `ארנק כללי ➔ ${HOUSES[target].name}`,
+        method: "אימות כספת",
+        settled: true,
+        createdAt: Date.now()
+      });
+      closeModal("walletModal");
+    }
+
+    // מודאל הוצאה כללי
+    window.openExpenseModal = () => {
+      document.getElementById("expAmount").value = "";
+      document.getElementById("expDesc").value = "";
+      document.getElementById("expFriend").value = "";
+      toggleFriendField();
+      document.getElementById("expenseModal").classList.add("open");
+    };
+
+    window.toggleFriendField = () => {
+      const m = document.getElementById("expMethod").value;
+      document.getElementById("friendNameField").classList.toggle("hidden", !m.includes("חבר"));
+    };
+
+    window.saveExpenseFromModal = async () => {
+      const amt = parseFloat(document.getElementById("expAmount").value);
+      const desc = document.getElementById("expDesc").value.trim() || "הוצאה";
+      const house = document.getElementById("expHouse").value;
+      const method = document.getElementById("expMethod").value;
+      const friend = document.getElementById("expFriend").value.trim();
+      if (!amt || amt <= 0) return;
+
+      const updated = {
+        ...state.balances,
+        [house]: (state.balances[house] || 0) - amt
+      };
+      const isDebt = method === "חבר חייב לי" || method === "אני חייב לחבר";
+
+      await updateDoc(doc(db, "users", currentUser.uid), { balances: updated });
+      await addDoc(collection(db, "users", currentUser.uid, "transactions"), {
+        type: "expense",
+        amount: amt,
+        desc,
+        house,
+        houseName: HOUSES[house].name,
+        method,
+        friend,
+        settled: !isDebt,
+        createdAt: Date.now()
+      });
+      closeModal("expenseModal");
+    };
+
+    window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+
+    // יומן
+    window.setFilter = (f) => {
+      currentFilter = f;
+      renderTransactions();
+    };
+
+    window.markSettled = async (txId) => {
+      await updateDoc(doc(db, "users", currentUser.uid, "transactions", txId), { settled: true });
+    };
+
+    function renderTransactions() {
+      const list = document.getElementById("txList");
+      const filtered = transactions.filter(t => {
+        if (currentFilter === "income") return t.type === "income";
+        if (currentFilter === "expense") return t.type === "expense";
+        if (currentFilter === "transfer") return t.type === "transfer";
+        if (currentFilter === "open_debts") return (t.method === "חבר חייב לי" || t.method === "אני חייב לחבר") && !t.settled;
+        return true;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = '<div class="tx-item"><span class="tx-meta">אין תנועות להצגה כרגע.</span></div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(t => {
+        const dateStr = new Date(t.createdAt).toLocaleDateString("he-IL");
+        const isOpenDebt = (t.method === "חבר חייב לי" || t.method === "אני חייב לחבר") && !t.settled;
+        const cls = t.type === "income" ? "pos" : (t.type === "transfer" ? "neu" : "neg");
+        const sign = t.type === "income" ? "+" : (t.type === "transfer" ? "⇄ " : "-");
+        return `
+          <div class="tx-item">
+            <div>
+              <div class="tx-title">${t.desc} ${t.friend ? `(${t.friend})` : ""}</div>
+              <div class="tx-meta">${dateStr}${t.houseName ? ` · ${t.houseName}` : ""}${t.method ? ` · ${t.method}` : ""}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${isOpenDebt ? `<button class="btn-ghost btn-sm" onclick="markSettled('${t.id}')">סמן כהוחזר</button>` : ""}
+              <span class="tx-amount ${cls}">${sign}${fmt(t.amount)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // הארון
+    window.openNoteModal = () => {
+      document.getElementById("noteTitle").value = "";
+      document.getElementById("notePrice").value = "";
+      document.getElementById("noteUrgency").value = "mid";
+      document.getElementById("noteModal").classList.add("open");
+    };
+
+    window.saveNote = async () => {
+      const title = document.getElementById("noteTitle").value.trim();
+      const price = parseFloat(document.getElementById("notePrice").value) || 0;
+      const urgency = document.getElementById("noteUrgency").value;
+      if (!title) return;
+
+      await addDoc(collection(db, "users", currentUser.uid, "notes"), {
+        title, price, urgency, createdAt: Date.now()
+      });
+      closeModal("noteModal");
+    };
+
+    window.deleteNote = async (id) => {
+      await deleteDoc(doc(db, "users", currentUser.uid, "notes", id));
+    };
+
+    function renderNotes() {
+      const grid = document.getElementById("closetGrid");
+      const urgencyLabels = {
+        high: ["דחוף מאוד", "background:var(--red-soft); color:var(--red);"],
+        mid: ["בקרוב", "background:#dbeafe; color:#1d4ed8;"],
+        low: ["חלום / לא דחוף", "background:var(--green-soft); color:var(--green);"]
+      };
+
+      if (!notes.length) {
+        grid.innerHTML = '<div class="note-card"><span class="tx-meta">הארון ריק כרגע. הוסף פתק של משהו שבא לך לקנות.</span></div>';
+        return;
+      }
+
+      grid.innerHTML = notes.map(n => {
+        const [label, style] = urgencyLabels[n.urgency] || urgencyLabels.mid;
+        return `
+          <div class="note-card">
+            <div>
+              <span class="portal-tag" style="${style}">${label}</span>
+              <div class="portal-title" style="margin-top:8px;">${n.title}</div>
+              <div style="font-size:1.3rem; font-weight:900; color:var(--gold);">${fmt(n.price)}</div>
+            </div>
+            <div>
+              <button class="btn-ghost btn-sm" onclick="deleteNote('${n.id}')">הסר פתק</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  </script>
+</body>
+</html>
